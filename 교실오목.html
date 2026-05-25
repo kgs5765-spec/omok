@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>우리 반 교실 오목</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint-bg:#dff3ec;
+    --mint-bg-2:#eaf7f1;
+    --mint-deep:#3aa98c;
+    --mint-dark:#2c8a72;
+    --board-light:#e7c089;
+    --board-dark:#d8a96a;
+    --board-line:#9b6f3b;
+    --board-frame:#b07d42;
+    --ink:#33473f;
+    --white-stone-a:#fdfdfd;
+    --white-stone-b:#cdd4d1;
+    --black-stone-a:#5a6b65;
+    --black-stone-b:#1c2622;
+    --sun:#ffd166;
+    --coral:#ff8a7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Gaegu',sans-serif;
+    background:
+      radial-gradient(circle at 18% 12%, #f3fbf7 0%, transparent 45%),
+      radial-gradient(circle at 85% 88%, #cdeee2 0%, transparent 50%),
+      var(--mint-bg);
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100%;
+    padding:14px;
+    overflow-x:hidden;
+    user-select:none;-webkit-user-select:none;
+  }
+  .wrap{width:100%;max-width:560px;}
+
+  /* ===== 떠다니는 장식 ===== */
+  .deco{position:fixed;pointer-events:none;opacity:.55;font-size:30px;animation:float 6s ease-in-out infinite;}
+  .deco.d1{top:6%;left:6%;}
+  .deco.d2{top:14%;right:8%;animation-delay:1.5s;}
+  .deco.d3{bottom:10%;left:9%;animation-delay:3s;}
+  .deco.d4{bottom:16%;right:7%;animation-delay:2s;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-14px) rotate(6deg);}}
+
+  /* ===== 화면 전환 ===== */
+  .screen{display:none;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+  .screen.active{display:block;}
+  @keyframes pop{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);}}
+
+  /* ===== 인트로 ===== */
+  .logo-card{
+    background:linear-gradient(160deg,#ffffff,#f0faf6);
+    border:4px solid #ffffff;
+    border-radius:34px;
+    padding:30px 24px 34px;
+    text-align:center;
+    box-shadow:0 18px 0 -4px #bfe6d8, 0 26px 40px rgba(44,138,114,.28);
+  }
+  .stones-greet{font-size:54px;letter-spacing:-6px;margin-bottom:6px;}
+  .stones-greet span{display:inline-block;animation:bob 2.6s ease-in-out infinite;}
+  .stones-greet span:nth-child(2){animation-delay:.4s;}
+  .stones-greet span:nth-child(3){animation-delay:.8s;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  h1{font-family:'Jua',sans-serif;font-size:34px;color:var(--mint-dark);line-height:1.25;}
+  .sub{font-size:19px;color:#6a8a7e;margin-top:6px;font-weight:700;}
+
+  .menu{margin-top:24px;display:flex;flex-direction:column;gap:16px;}
+  .big-btn{
+    font-family:'Jua',sans-serif;
+    border:none;border-radius:24px;
+    padding:20px 18px;
+    font-size:23px;color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    box-shadow:0 8px 0 rgba(0,0,0,.18);
+    transition:transform .08s, box-shadow .08s;
+  }
+  .big-btn .ico{font-size:30px;}
+  .big-btn:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .btn-solo{background:linear-gradient(160deg,#56c3a3,#37a386);}
+  .btn-duo{background:linear-gradient(160deg,#ffb04d,#f3922f);}
+  .note{
+    margin-top:22px;text-align:center;font-size:16px;font-weight:700;color:#7a9a8e;
+    display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+  }
+  .note b{background:#fff;padding:5px 13px;border-radius:14px;color:var(--mint-dark);
+    box-shadow:0 3px 0 #c4e6da;}
+
+  /* ===== 옵션 패널(공통) ===== */
+  .panel{
+    background:linear-gradient(160deg,#ffffff,#f0faf6);
+    border:4px solid #fff;border-radius:30px;padding:24px 22px;
+    box-shadow:0 14px 0 -4px #bfe6d8,0 22px 36px rgba(44,138,114,.25);
+  }
+  .panel h2{font-family:'Jua',sans-serif;font-size:25px;color:var(--mint-dark);text-align:center;margin-bottom:4px;}
+  .panel .ptip{text-align:center;font-size:16px;color:#7a9a8e;font-weight:700;margin-bottom:18px;}
+  .opt-group{margin-bottom:18px;}
+  .opt-label{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+  .opt-row{display:flex;gap:11px;}
+  .chip{
+    flex:1;font-family:'Gaegu',sans-serif;font-weight:700;
+    border:3px solid #d3e8e0;background:#fff;border-radius:18px;
+    padding:14px 6px;font-size:18px;color:#6a8a7e;cursor:pointer;
+    text-align:center;transition:.12s;
+  }
+  .chip .ce{display:block;font-size:26px;margin-bottom:2px;}
+  .chip.on{border-color:var(--mint-deep);background:#e3f6ee;color:var(--mint-dark);
+    transform:translateY(-2px);box-shadow:0 5px 0 #bfe6d8;}
+  .panel-actions{display:flex;gap:12px;margin-top:8px;}
+  .ghost-btn{
+    font-family:'Jua',sans-serif;flex:1;border:3px solid #d3e8e0;background:#fff;
+    border-radius:20px;padding:15px;font-size:19px;color:#7a9a8e;cursor:pointer;
+  }
+  .go-btn{
+    font-family:'Jua',sans-serif;flex:2;border:none;
+    background:linear-gradient(160deg,#56c3a3,#37a386);
+    border-radius:20px;padding:15px;font-size:21px;color:#fff;cursor:pointer;
+    box-shadow:0 7px 0 rgba(0,0,0,.16);
+  }
+  .go-btn:active,.ghost-btn:active{transform:translateY(4px);}
+
+  /* ===== 게임 화면 ===== */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:#fff;border-radius:22px;padding:10px 14px;margin-bottom:12px;
+    box-shadow:0 6px 0 #c4e6da;
+  }
+  .turn-pill{
+    display:flex;align-items:center;gap:10px;font-family:'Jua',sans-serif;
+    font-size:20px;color:var(--ink);flex:1;justify-content:center;
+  }
+  .turn-pill .mini-stone{
+    width:30px;height:30px;border-radius:50%;flex:none;
+    animation:pulse 1.3s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.16);}}
+  .ms-black{background:radial-gradient(circle at 34% 30%,var(--black-stone-a),var(--black-stone-b));}
+  .ms-white{background:radial-gradient(circle at 34% 30%,var(--white-stone-a),var(--white-stone-b));
+    border:1px solid #c2c8c5;}
+  .icon-btn{
+    border:none;background:#eef7f3;border-radius:16px;width:46px;height:46px;
+    font-size:22px;cursor:pointer;flex:none;color:var(--mint-dark);
+  }
+  .icon-btn:active{transform:scale(.9);}
+  .icon-btn.home{margin-right:8px;}
+  .icon-btn.redo{margin-left:8px;}
+
+  .board-shell{
+    background:linear-gradient(165deg,var(--board-frame),#9c6c39);
+    border-radius:22px;padding:14px;
+    box-shadow:0 12px 26px rgba(91,61,26,.4), inset 0 2px 6px rgba(255,255,255,.25);
+  }
+  .board{
+    position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 3px,transparent 3px 9px),
+      linear-gradient(160deg,var(--board-light),var(--board-dark));
+    box-shadow:inset 0 0 30px rgba(120,80,30,.35);
+    touch-action:none;
+  }
+  .board canvas{position:absolute;inset:0;width:100%;height:100%;}
+
+  .statusbar{
+    margin-top:12px;text-align:center;font-size:17px;font-weight:700;
+    color:#6a8a7e;min-height:24px;
+  }
+  .game-actions{display:flex;gap:10px;margin-top:10px;}
+  .ga-btn{
+    font-family:'Jua',sans-serif;flex:1;border:none;border-radius:18px;
+    padding:13px;font-size:18px;cursor:pointer;color:#fff;
+    box-shadow:0 6px 0 rgba(0,0,0,.15);
+  }
+  .ga-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .ga-new{background:linear-gradient(160deg,#56c3a3,#37a386);}
+  .ga-draw{background:linear-gradient(160deg,#9bb8ae,#7d9d92);}
+  .ga-undo{background:linear-gradient(160deg,#ffb04d,#f3922f);}
+
+  /* ===== 승리 팝업 ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(28,45,40,.55);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .overlay.show{display:flex;animation:fadein .25s;}
+  @keyframes fadein{from{opacity:0;}to{opacity:1;}}
+  .win-card{
+    background:linear-gradient(160deg,#ffffff,#eef9f4);
+    border:5px solid #fff;border-radius:32px;padding:32px 26px;text-align:center;
+    box-shadow:0 22px 50px rgba(0,0,0,.35);
+    animation:pop .45s cubic-bezier(.34,1.56,.64,1);max-width:380px;width:100%;
+  }
+  .win-emoji{font-size:62px;animation:bob 1.6s ease-in-out infinite;}
+  .win-card h2{font-family:'Jua',sans-serif;font-size:30px;color:var(--mint-dark);margin:8px 0 4px;}
+  .win-card p{font-size:18px;font-weight:700;color:#7a9a8e;margin-bottom:20px;}
+  .win-card .win-actions{display:flex;gap:12px;}
+  .win-card .ga-btn{font-size:19px;padding:15px;}
+
+  /* 폭죽 */
+  .confetti{position:fixed;width:12px;height:12px;top:-20px;z-index:60;pointer-events:none;border-radius:2px;}
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(720deg);opacity:.2;}
+  }
+</style>
+</head>
+<body>
+
+<div class="deco d1">⚫</div>
+<div class="deco d2">⚪</div>
+<div class="deco d3">⚪</div>
+<div class="deco d4">⚫</div>
+
+<div class="wrap">
+
+  <!-- ===== 인트로 화면 ===== -->
+  <section id="intro" class="screen active">
+    <div class="logo-card">
+      <div class="stones-greet"><span>⚫</span><span>⚪</span><span>⚫</span></div>
+      <h1>우리 반 교실 오목</h1>
+      <div class="sub">차분하게, 즐겁게, 한 판!</div>
+      <div class="menu">
+        <button class="big-btn btn-solo" onclick="openSetup('solo')">
+          <span class="ico">🤖</span> 컴퓨터랑 하기 (1인용)
+        </button>
+        <button class="big-btn btn-duo" onclick="openSetup('duo')">
+          <span class="ico">🤝</span> 친구와 함께 (2인용)
+        </button>
+      </div>
+      <div class="note">
+        <b>🔒 로그인 없음</b><b>🚫 광고 없음</b><b>💬 채팅 없음</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 설정 화면 ===== -->
+  <section id="setup" class="screen">
+    <div class="panel">
+      <h2 id="setupTitle">게임 준비</h2>
+      <div class="ptip" id="setupTip">옵션을 골라 주세요</div>
+
+      <div class="opt-group" id="difficultyGroup">
+        <div class="opt-label">🧠 컴퓨터 실력</div>
+        <div class="opt-row">
+          <div class="chip on" data-diff="easy" onclick="pick(this,'diff')">
+            <span class="ce">🌱</span>쉬움
+          </div>
+          <div class="chip" data-diff="normal" onclick="pick(this,'diff')">
+            <span class="ce">🔥</span>보통
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-group" id="firstGroup">
+        <div class="opt-label">🎯 누가 먼저 둘까요?</div>
+        <div class="opt-row">
+          <div class="chip on" data-first="me" onclick="pick(this,'first')">
+            <span class="ce">⚫</span>내가 먼저
+          </div>
+          <div class="chip" data-first="ai" onclick="pick(this,'first')">
+            <span class="ce">⚪</span>컴퓨터 먼저
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <div class="opt-label">📐 바둑판 크기</div>
+        <div class="opt-row">
+          <div class="chip on" data-size="11" onclick="pick(this,'size')">
+            <span class="ce">⚡</span>11 x 11<br><small>빠른 판</small>
+          </div>
+          <div class="chip" data-size="15" onclick="pick(this,'size')">
+            <span class="ce">🏆</span>15 x 15<br><small>정식 판</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button class="ghost-btn" onclick="goScreen('intro')">← 뒤로</button>
+        <button class="go-btn" onclick="startGame()">시작하기 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 게임 화면 ===== -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <button class="icon-btn home" onclick="confirmHome()" title="처음으로">🏠</button>
+      <div class="turn-pill" id="turnPill">
+        <span class="mini-stone ms-black"></span>
+        <span id="turnText">흑돌 친구 차례예요!</span>
+      </div>
+      <button class="icon-btn redo" onclick="newGame()" title="다시 하기">🔄</button>
+    </div>
+
+    <div class="board-shell">
+      <div class="board" id="board">
+        <canvas id="canvas"></canvas>
+      </div>
+    </div>
+
+    <div class="statusbar" id="statusbar">교차점을 한 번 누르고, 다시 한 번 눌러 확정해요</div>
+
+    <div class="game-actions">
+      <button class="ga-btn ga-new" onclick="newGame()">🔄 새 게임</button>
+      <button class="ga-btn ga-undo" id="undoBtn" onclick="undoMove()">↩️ 무르기</button>
+      <button class="ga-btn ga-draw" onclick="declareDraw()">🤝 무승부</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- 승리 팝업 -->
+<div class="overlay" id="overlay">
+  <div class="win-card">
+    <div class="win-emoji" id="winEmoji">🎉</div>
+    <h2 id="winTitle">흑돌 친구 승리!</h2>
+    <p id="winMsg">멋진 승부였어요!</p>
+    <div class="win-actions">
+      <button class="ga-btn ga-new" onclick="newGame()">🔄 다시 하기</button>
+      <button class="ga-btn ga-draw" onclick="goScreen('intro')">🏠 처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   우리 반 교실 오목  —  게임 로직
+   ========================================================= */
+const State = {
+  mode:'duo',          // solo | duo
+  diff:'easy',         // easy | normal
+  first:'me',          // me | ai  (solo 전용)
+  size:11,             // 11 | 15
+  board:[],            // 0 빈칸, 1 흑, 2 백
+  turn:1,              // 1 흑, 2 백
+  human:1,             // solo 에서 사람 돌 색
+  ai:2,
+  pending:null,        // 확정 대기 중인 좌표 {r,c}
+  lastMove:null,       // 직전 착수 {r,c}
+  history:[],          // 무르기용
+  over:false,
+  busy:false           // AI 사고 중 입력 잠금
+};
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const boardEl = document.getElementById('board');
+
+/* ---------- 화면 전환 ---------- */
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ---------- 설정 화면 ---------- */
+function openSetup(mode){
+  State.mode = mode;
+  document.getElementById('difficultyGroup').style.display = (mode==='solo')?'block':'none';
+  document.getElementById('firstGroup').style.display = (mode==='solo')?'block':'none';
+  document.getElementById('setupTitle').textContent = (mode==='solo')?'🤖 컴퓨터랑 하기':'🤝 친구와 함께';
+  document.getElementById('setupTip').textContent = (mode==='solo')
+      ? '실력과 순서, 판 크기를 골라 주세요'
+      : '바둑판 크기를 골라 주세요';
+  goScreen('setup');
+}
+
+function pick(el, group){
+  const attr = group==='diff'?'data-diff':group==='first'?'data-first':'data-size';
+  el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  if(group==='diff')  State.diff  = el.getAttribute('data-diff');
+  if(group==='first') State.first = el.getAttribute('data-first');
+  if(group==='size')  State.size  = parseInt(el.getAttribute('data-size'),10);
+}
+
+/* ---------- 게임 시작 ---------- */
+function startGame(){
+  const N = State.size;
+  State.board = Array.from({length:N},()=>Array(N).fill(0));
+  State.turn = 1;          // 흑 선공 (오목 정석)
+  State.pending = null;
+  State.lastMove = null;
+  State.history = [];
+  State.over = false;
+  State.busy = false;
+
+  if(State.mode==='solo'){
+    // 흑(선공)이 먼저. '내가 먼저'면 사람=흑, 아니면 사람=백
+    if(State.first==='me'){ State.human=1; State.ai=2; }
+    else                  { State.human=2; State.ai=1; }
+  }
+  document.getElementById('undoBtn').style.display = (State.mode==='solo')?'block':'block';
+  goScreen('game');
+  fitCanvas();
+  draw();
+  updateTurnUI();
+
+  // 화면 전환 직후 레이아웃이 확정되면 캔버스 크기를 한 번 더
+  // 정확히 잡아 클릭 좌표가 어긋나지 않도록 보장한다.
+  requestAnimationFrame(()=>{ fitCanvas(); draw(); });
+
+  // 컴퓨터가 선공이면 첫 수
+  if(State.mode==='solo' && State.turn===State.ai){
+    aiMoveSoon();
+  }
+}
+
+function newGame(){ startGame(); }
+
+function confirmHome(){ goScreen('intro'); }
+
+/* ---------- 캔버스 크기 맞추기 ---------- */
+let CELL=0, PAD=0, BOARD_PX=0;
+function fitCanvas(){
+  // 클릭 좌표와 그림 좌표를 동일하게 맞추기 위해
+  // 반드시 캔버스 '자체'의 표시 크기를 기준으로 삼는다.
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const px = Math.round(rect.width);
+  BOARD_PX = px;
+  canvas.width  = px*dpr;
+  canvas.height = px*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  PAD  = px*0.055;
+  CELL = (px - PAD*2)/(State.size-1);
+}
+window.addEventListener('resize',()=>{
+  if(document.getElementById('game').classList.contains('active')){
+    fitCanvas(); draw();
+  }
+});
+
+/* ---------- 그리기 ---------- */
+function draw(){
+  const N=State.size;
+  const px = canvas.width/(window.devicePixelRatio||1);
+  ctx.clearRect(0,0,px,px);
+
+  // 격자선
+  ctx.strokeStyle='rgba(120,80,35,.65)';
+  ctx.lineWidth=1.4;
+  for(let i=0;i<N;i++){
+    const p = PAD + i*CELL;
+    ctx.beginPath(); ctx.moveTo(PAD,p); ctx.lineTo(px-PAD,p); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p,PAD); ctx.lineTo(p,px-PAD); ctx.stroke();
+  }
+  // 화점
+  ctx.fillStyle='rgba(120,80,35,.8)';
+  for(const [r,c] of starPoints(N)){
+    ctx.beginPath();
+    ctx.arc(PAD+c*CELL, PAD+r*CELL, CELL*0.10, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // 돌
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+    if(State.board[r][c]) drawStone(r,c,State.board[r][c],1);
+  }
+  // 직전 착수 표시
+  if(State.lastMove){
+    const {r,c}=State.lastMove;
+    ctx.strokeStyle = State.board[r][c]===1 ? '#ffd166' : '#ff8a7a';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(PAD+c*CELL,PAD+r*CELL,CELL*0.40,0,Math.PI*2);
+    ctx.stroke();
+  }
+  // 확정 대기 중인 가이드 돌 (반투명)
+  if(State.pending){
+    const {r,c}=State.pending;
+    drawStone(r,c,State.turn,0.45);
+    // 가이드 십자선
+    ctx.strokeStyle='rgba(58,169,140,.9)';
+    ctx.lineWidth=2.5;
+    ctx.setLineDash([5,5]);
+    const x=PAD+c*CELL, y=PAD+r*CELL;
+    ctx.beginPath(); ctx.moveTo(x,PAD); ctx.lineTo(x,px-PAD); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PAD,y); ctx.lineTo(px-PAD,y); ctx.stroke();
+    ctx.setLineDash([]);
+    // 확정 링
+    ctx.strokeStyle='#3aa98c';
+    ctx.lineWidth=3.5;
+    ctx.beginPath();
+    ctx.arc(x,y,CELL*0.46,0,Math.PI*2);
+    ctx.stroke();
+  }
+}
+
+function drawStone(r,c,color,alpha){
+  const x=PAD+c*CELL, y=PAD+r*CELL, rad=CELL*0.40;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  // 그림자
+  ctx.beginPath();
+  ctx.arc(x+rad*0.12,y+rad*0.16,rad,0,Math.PI*2);
+  ctx.fillStyle='rgba(40,30,15,.28)';
+  ctx.fill();
+  // 돌 본체
+  const g=ctx.createRadialGradient(x-rad*0.35,y-rad*0.4,rad*0.1,x,y,rad);
+  if(color===1){ g.addColorStop(0,'#5a6b65'); g.addColorStop(1,'#1c2622'); }
+  else         { g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#cdd4d1'); }
+  ctx.beginPath();
+  ctx.arc(x,y,rad,0,Math.PI*2);
+  ctx.fillStyle=g; ctx.fill();
+  if(color===2){ ctx.strokeStyle='rgba(150,160,156,.9)'; ctx.lineWidth=1; ctx.stroke(); }
+  ctx.restore();
+}
+
+function starPoints(N){
+  if(N===15) return [[3,3],[3,11],[11,3],[11,11],[7,7]];
+  return [[3,3],[3,7],[7,3],[7,7],[5,5]]; // 11x11
+}
+
+/* ---------- 입력 처리 (미스 클릭 방지) ---------- */
+boardEl.addEventListener('click', e=>{
+  if(State.over || State.busy) return;
+  if(State.mode==='solo' && State.turn===State.ai) return;
+
+  // 캔버스 자체를 기준으로 좌표를 잡고, 표시 크기와 내부
+  // 좌표계가 다를 수 있으므로 비율로 보정한다.
+  const rect=canvas.getBoundingClientRect();
+  const scale = BOARD_PX / rect.width;          // 보통 1, 안전하게 보정
+  const x=(e.clientX-rect.left)*scale;
+  const y=(e.clientY-rect.top )*scale;
+  const c=Math.round((x-PAD)/CELL);
+  const r=Math.round((y-PAD)/CELL);
+  if(r<0||c<0||r>=State.size||c>=State.size) return;
+
+  // 터치 보정: 교차점에서 너무 멀면 무시
+  const dx=x-(PAD+c*CELL), dy=y-(PAD+r*CELL);
+  if(Math.hypot(dx,dy) > CELL*0.62) return;
+
+  if(State.board[r][c]!==0) return; // 이미 돌이 있음
+
+  if(State.pending && State.pending.r===r && State.pending.c===c){
+    // 같은 곳 다시 누름 → 확정
+    confirmMove(r,c);
+  }else{
+    // 처음 누름 또는 다른 곳 → 가이드만 표시
+    State.pending={r,c};
+    setStatus('한 번 더 누르면 이 자리에 돌이 놓여요 ✅');
+    draw();
+  }
+});
+
+/* ---------- 착수 확정 ---------- */
+function confirmMove(r,c){
+  State.history.push({r,c,color:State.turn});
+  State.board[r][c]=State.turn;
+  State.lastMove={r,c};
+  State.pending=null;
+  playStoneSound();
+
+  if(checkWin(r,c,State.turn)){
+    draw();
+    setTimeout(()=>showWin(State.turn),350);
+    return;
+  }
+  if(isBoardFull()){
+    draw();
+    setTimeout(()=>showWin(0),300);
+    return;
+  }
+  State.turn = State.turn===1?2:1;
+  draw();
+  updateTurnUI();
+
+  if(State.mode==='solo' && State.turn===State.ai && !State.over){
+    aiMoveSoon();
+  }else{
+    setStatus('교차점을 한 번 누르고, 다시 눌러 확정해요');
+  }
+}
+
+/* ---------- 무르기 ---------- */
+function undoMove(){
+  if(State.over || State.busy) return;
+  if(State.history.length===0){ setStatus('무를 수 있는 수가 없어요'); return; }
+
+  if(State.mode==='solo'){
+    // 사람 수 + 컴퓨터 수 함께 무르기
+    let removed=0;
+    while(State.history.length>0 && removed<2){
+      const m=State.history.pop();
+      State.board[m.r][m.c]=0;
+      removed++;
+      if(m.color===State.human) break;
+    }
+    State.turn=State.human;
+  }else{
+    const m=State.history.pop();
+    State.board[m.r][m.c]=0;
+    State.turn=m.color;
+  }
+  State.pending=null;
+  State.lastMove = State.history.length
+      ? {r:State.history[State.history.length-1].r,c:State.history[State.history.length-1].c}
+      : null;
+  draw();
+  updateTurnUI();
+  setStatus('한 수 되돌렸어요 ↩️');
+}
+
+/* ---------- 무승부 선언 ---------- */
+function declareDraw(){
+  if(State.over) return;
+  showWin(0);
+}
+
+/* ---------- 턴 표시 UI ---------- */
+function updateTurnUI(){
+  const pill=document.getElementById('turnPill');
+  const stone=pill.querySelector('.mini-stone');
+  const txt=document.getElementById('turnText');
+  stone.className='mini-stone '+(State.turn===1?'ms-black':'ms-white');
+
+  if(State.mode==='solo'){
+    if(State.turn===State.human){
+      txt.textContent = (State.human===1?'⚫ 내 차례예요!':'⚪ 내 차례예요!');
+    }else{
+      txt.textContent = '🤖 컴퓨터가 생각 중...';
+    }
+  }else{
+    txt.textContent = (State.turn===1?'흑돌 친구 차례예요!':'백돌 친구 차례예요!');
+  }
+}
+function setStatus(t){ document.getElementById('statusbar').textContent=t; }
+
+/* ---------- 승리 판정 ---------- */
+const DIRS=[[0,1],[1,0],[1,1],[1,-1]];
+function checkWin(r,c,color){
+  const N=State.size, B=State.board;
+  for(const [dr,dc] of DIRS){
+    let cnt=1;
+    for(let s=1;s<5;s++){
+      const nr=r+dr*s,nc=c+dc*s;
+      if(nr<0||nc<0||nr>=N||nc>=N||B[nr][nc]!==color) break;
+      cnt++;
+    }
+    for(let s=1;s<5;s++){
+      const nr=r-dr*s,nc=c-dc*s;
+      if(nr<0||nc<0||nr>=N||nc>=N||B[nr][nc]!==color) break;
+      cnt++;
+    }
+    if(cnt>=5) return true;
+  }
+  return false;
+}
+function isBoardFull(){
+  return State.board.every(row=>row.every(v=>v!==0));
+}
+
+/* ---------- 승리 팝업 ---------- */
+function showWin(winner){
+  State.over=true;
+  const emoji=document.getElementById('winEmoji');
+  const title=document.getElementById('winTitle');
+  const msg=document.getElementById('winMsg');
+
+  if(winner===0){
+    emoji.textContent='🤝';
+    title.textContent='무승부예요!';
+    msg.textContent='둘 다 정말 잘했어요!';
+  }else if(State.mode==='solo'){
+    if(winner===State.human){
+      emoji.textContent='🏆';
+      title.textContent='내가 이겼어요!';
+      msg.textContent='멋진 전략이었어요!';
+      partyConfetti();
+    }else{
+      emoji.textContent='🤖';
+      title.textContent='컴퓨터가 이겼어요!';
+      msg.textContent='다음엔 꼭 이겨봐요!';
+    }
+  }else{
+    emoji.textContent='🎉';
+    title.textContent=(winner===1?'흑돌 친구 승리!':'백돌 친구 승리!');
+    msg.textContent='멋진 승부였어요!';
+    partyConfetti();
+  }
+  document.getElementById('overlay').classList.add('show');
+}
+
+/* ---------- 폭죽 효과 ---------- */
+function partyConfetti(){
+  const colors=['#ffd166','#ff8a7a','#56c3a3','#5b9bd5','#c792ea'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animation=`fall ${1.6+Math.random()*1.8}s linear ${Math.random()*0.6}s forwards`;
+    if(Math.random()<.5) c.style.borderRadius='50%';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4200);
+  }
+}
+
+/* ---------- 돌 소리 ---------- */
+let audioCtx=null;
+function playStoneSound(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(620,audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(180,audioCtx.currentTime+0.12);
+    g.gain.setValueAtTime(0.22,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.16);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+0.17);
+  }catch(e){}
+}
+
+/* =========================================================
+   AI  —  난이도별 컴퓨터 두뇌
+   ========================================================= */
+function aiMoveSoon(){
+  State.busy=true;
+  updateTurnUI();
+  setStatus('🤖 컴퓨터가 수를 고르고 있어요...');
+  const delay = State.diff==='easy' ? 500 : 750;
+  setTimeout(()=>{
+    const mv = (State.diff==='easy') ? aiEasy() : aiNormal();
+    State.busy=false;
+    if(mv) confirmMove(mv.r,mv.c);
+  }, delay);
+}
+
+/* 빈칸이면서 주변에 돌이 있는 후보만 (효율 + 자연스러움) */
+function candidates(){
+  const N=State.size,B=State.board,res=[],seen=new Set();
+  let any=false;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(B[r][c]) any=true;
+  if(!any){ const m=(N>>1); return [{r:m,c:m}]; }
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(B[r][c]!==0) continue;
+    for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){
+      const nr=r+dr,nc=c+dc;
+      if(nr<0||nc<0||nr>=N||nc>=N) continue;
+      if(B[nr][nc]!==0){ const k=r*N+c; if(!seen.has(k)){seen.add(k);res.push({r,c});} }
+    }
+  }
+  return res;
+}
+
+/* 한 점에 돌을 놓았을 때의 가치 평가 (특정 색 기준) */
+function lineScore(r,c,color){
+  const N=State.size,B=State.board;
+  let total=0;
+  for(const [dr,dc] of DIRS){
+    let cnt=1, openA=false, openB=false;
+    let s=1;
+    while(s<5){const nr=r+dr*s,nc=c+dc*s;
+      if(nr<0||nc<0||nr>=N||nc>=N||B[nr][nc]!==color)break;cnt++;s++;}
+    {const nr=r+dr*s,nc=c+dc*s;
+      if(!(nr<0||nc<0||nr>=N||nc>=N)&&B[nr][nc]===0)openA=true;}
+    s=1;
+    while(s<5){const nr=r-dr*s,nc=c-dc*s;
+      if(nr<0||nc<0||nr>=N||nc>=N||B[nr][nc]!==color)break;cnt++;s++;}
+    {const nr=r-dr*s,nc=c-dc*s;
+      if(!(nr<0||nc<0||nr>=N||nc>=N)&&B[nr][nc]===0)openB=true;}
+
+    if(cnt>=5) total+=1000000;
+    else if(cnt===4){ total += (openA&&openB)?50000 : (openA||openB)?6000:0; }
+    else if(cnt===3){ total += (openA&&openB)?2500 : (openA||openB)?350:0; }
+    else if(cnt===2){ total += (openA&&openB)?180 : (openA||openB)?40:0; }
+    else if(cnt===1){ total += (openA&&openB)?12:4; }
+  }
+  return total;
+}
+
+/* 쉬움: 가끔 실수하고, 즉시 이기거나 막는 정도만 */
+function aiEasy(){
+  const cands=candidates();
+  // 1) 바로 이길 수 있으면 둔다
+  for(const m of cands){
+    State.board[m.r][m.c]=State.ai;
+    const win=checkWin(m.r,m.c,State.ai);
+    State.board[m.r][m.c]=0;
+    if(win) return m;
+  }
+  // 2) 60% 확률로만 상대 4목(즉시 승리수)을 막는다
+  if(Math.random()<0.6){
+    for(const m of cands){
+      State.board[m.r][m.c]=State.human;
+      const block=checkWin(m.r,m.c,State.human);
+      State.board[m.r][m.c]=0;
+      if(block) return m;
+    }
+  }
+  // 3) 나머지는 약한 점수 + 무작위
+  let best=[],bv=-1;
+  for(const m of cands){
+    const v=lineScore(m.r,m.c,State.ai)*0.7
+           +lineScore(m.r,m.c,State.human)*0.5
+           +Math.random()*120;
+    if(v>bv){bv=v;best=[m];}
+    else if(v===bv)best.push(m);
+  }
+  return best[Math.floor(Math.random()*best.length)];
+}
+
+/* 보통: 공격·수비 모두 진지하게, 한 수 앞 위협까지 고려 */
+function aiNormal(){
+  const cands=candidates();
+  // 1) 즉시 승리
+  for(const m of cands){
+    State.board[m.r][m.c]=State.ai;
+    const win=checkWin(m.r,m.c,State.ai);
+    State.board[m.r][m.c]=0;
+    if(win) return m;
+  }
+  // 2) 상대 즉시 승리 차단
+  for(const m of cands){
+    State.board[m.r][m.c]=State.human;
+    const block=checkWin(m.r,m.c,State.human);
+    State.board[m.r][m.c]=0;
+    if(block) return m;
+  }
+  // 3) 공격 가치 + 수비 가치 종합 평가
+  let best=[],bv=-1;
+  for(const m of cands){
+    const atk=lineScore(m.r,m.c,State.ai);
+    const def=lineScore(m.r,m.c,State.human);
+    const v=atk*1.05 + def*0.95 + Math.random()*30;
+    if(v>bv){bv=v;best=[m];}
+    else if(v===bv)best.push(m);
+  }
+  return best[Math.floor(Math.random()*best.length)];
+}
+
+/* 첫 화면 진입 시 오디오 컨텍스트 준비 (사용자 제스처) */
+document.body.addEventListener('touchstart',()=>{
+  if(!audioCtx){ try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){} }
+},{once:true});
+</script>
+</body>
+</html>
